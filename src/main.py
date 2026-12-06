@@ -80,11 +80,10 @@ def start(bot_token):
         .build()
     )
 
-    import tgbot.command_handlers as command_handlers
-    import tgbot.message_handler as message_handlers
+    from src.tgbot import command_handlers, message_handler
 
     bot.add_handler(CommandHandler("start", command_handlers.start_handler), group=-1)
-    bot.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, message_handlers.message_handler), group=0)
+    bot.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, message_handler.message_handler), group=0)
     bot.run_polling()
 
 

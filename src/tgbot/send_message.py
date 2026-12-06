@@ -20,7 +20,7 @@ async def send_message(application: Application, user: User):
     messages = load_context_by_id(application, user.id)
 
     try:
-        response = chat_completion.chat_completion(messages)
+        response = await asyncio.to_thread(chat_completion.chat_completion, messages)
     except Exception as e:
         log.warning(f'{user.name}:{user.id} -> Akane [ERROR]: {e}')
         await helper.await_save_call(user.send_message, text=f"[ERROR]: {e}")

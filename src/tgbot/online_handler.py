@@ -19,6 +19,7 @@ READING_COOLDOWN_MAX = 5
 
 WAITING_COOLDOWN_MIN = 4
 WAITING_COOLDOWN_MAX = 11
+QUEUE_POLL_INTERVAL = 0.1
 
 
 async def post_init(application: Application):
@@ -31,14 +32,25 @@ async def online_handler(application: Application):
         log.info(f"Akane offline, wait {cooldown}")
         await asyncio.sleep(cooldown)
         log.info("Akane online")
-        users_queue = [user for user in read_buffer.users_queue]
-        users_attention = {}
-        while not all([read_buffer.chats.values()]):
-            for user in users_queue:
-                users_attention.setdefault(user.id, None)
-                if users_attention[user.id] is not None and not users_attention[user.id].done():
-                    continue
-                users_attention[user.id] = asyncio.create_task(chat_attention(application, user))
+        users_attention: dict[int, asyncio.Task] = {}
+
+        while True:
+            for user in list(read_buffer.users_queue):
+                task = users_attention.get(user.id)
+                if task is None or task.done():
+                    if not read_buffer.chats.get(user, True):
+                        users_attention[user.id] = asyncio.create_task(
+                            chat_attention(application, user)
+                        )
+                if user in read_buffer.users_queue:
+                    read_buffer.users_queue.remove(user)
+
+            active = [task for task in users_attention.values() if not task.done()]
+            has_pending = any(not handled for handled in read_buffer.chats.values())
+            if not active and not has_pending and not read_buffer.users_queue:
+                break
+
+            await asyncio.sleep(QUEUE_POLL_INTERVAL)
 
 
 async def chat_attention(application: Application, user: User):
