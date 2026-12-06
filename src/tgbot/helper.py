@@ -30,7 +30,7 @@ async def await_save_call(func, retries=3, cooldown=1, *args, **kwargs):
         try:
             x = await func(*args, **kwargs)
             return x
-        except TimeoutError, TimedOut, ConnectError:
+        except (TimeoutError, TimedOut, ConnectError):
             e = "TimeoutError"
             log.warning(failed_text.format(attempt=attempt+1, func=func, e=e))
         except Exception as e:
