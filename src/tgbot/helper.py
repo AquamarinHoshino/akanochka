@@ -4,7 +4,6 @@ import time
 
 from httpx import ConnectError
 from telegram.error import TimedOut
-from telegram.ext import CallbackContext
 
 
 log = logging.getLogger(__name__)
@@ -38,7 +37,3 @@ async def await_save_call(func, retries=3, cooldown=1, *args, **kwargs):
             log.error(failed_text.format(attempt=attempt+1, func=func, e=e))
             break
         await asyncio.sleep(cooldown)
-
-
-def send_message(chat_id, context: CallbackContext):
-    pass

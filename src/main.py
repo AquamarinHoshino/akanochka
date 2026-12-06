@@ -11,7 +11,6 @@ from telegram.ext import PicklePersistence, Application, CommandHandler, filters
 from src import parameters
 from src.tgbot.helper import save_call
 
-
 log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).parent.parent
@@ -71,10 +70,13 @@ def start(bot_token):
 
     persistence = PicklePersistence(filepath=PERSISTENCE_PATH)
 
+    from src.tgbot.online_handler import post_init
+
     bot = (
         Application.builder()
         .token(bot_token)
         .persistence(persistence)
+        .post_init(post_init)
         .build()
     )
 
