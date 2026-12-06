@@ -12,8 +12,12 @@ log = logging.getLogger(__name__)
 
 
 def state_check(user_id: int):
-    return parameters.BOT_STATE != parameters.BOT_STATES["PAPIK_ONLY"] or str(user_id) == parameters.PAPIK_ID
-
+    if parameters.BOT_STATE == parameters.BOT_STATES.get('PAPIK_ONLY'):
+        return str(user_id) == parameters.PAPIK_ID
+    elif parameters.BOT_STATE == parameters.BOT_STATES.get('AUTHORIZED_ONLY'):
+        return user_id in parameters.AUTHORIZED_USERS
+    else:
+        return True
 
 async def message_handler(update: Update, context: CallbackContext) -> None:
     check = state_check(update.effective_user.id)
