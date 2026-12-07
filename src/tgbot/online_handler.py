@@ -5,6 +5,7 @@ import random
 from telegram import User
 from telegram.ext import Application
 
+from src.tgbot.context_manager import load_context_by_id, update_context_by_id
 from src.tgbot.read_buffer import read_buffer
 from src.tgbot.send_message import send_message
 
@@ -18,7 +19,7 @@ READING_COOLDOWN_MIN = 2
 READING_COOLDOWN_MAX = 5
 
 WAITING_COOLDOWN_MIN = 4
-WAITING_COOLDOWN_MAX = 11
+WAITING_COOLDOWN_MAX = 7
 QUEUE_POLL_INTERVAL = 0.1
 
 
@@ -62,6 +63,16 @@ async def chat_attention(application: Application, user: User):
         await asyncio.sleep(random.uniform(READING_COOLDOWN_MIN, READING_COOLDOWN_MAX))
         if not read_buffer.chats[user]:
             continue
+        context = load_context_by_id(application, user.id)
+        new_messages = read_buffer.message_buffer[user.id]
+        new_context = [{'role': new_messages[0][0], 'content': new_messages[0][1]}]
+        for msg in new_messages[1::]:
+            if msg[0] == new_context[-1]['role']:
+                new_context[-1]['content'] = "\n".join([new_context[-1]['content'], msg[1]])
+            else:
+                new_context.append({'role': msg[0], 'content': msg[1]})
+        context.extend(new_context)
+        update_context_by_id(context, application, user.id)
         await send_message(application, user)
         await asyncio.sleep(random.uniform(WAITING_COOLDOWN_MIN, WAITING_COOLDOWN_MAX))
     if answered:

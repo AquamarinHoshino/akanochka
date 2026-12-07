@@ -36,5 +36,5 @@ async def send_message(application: Application, user: User):
         except Exception as e:
             log.warning(f'{user.name}:{user.id} -> Akane\t[ERROR]: {e}')
 
-    log.info(messages)
     update_context_by_id(messages, application, user.id)
+    log.info(messages)

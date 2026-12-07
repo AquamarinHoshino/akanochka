@@ -11,6 +11,7 @@ from telegram.ext import PicklePersistence, Application, CommandHandler, filters
 from src import parameters
 from src.tgbot.helper import save_call
 
+
 log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).parent.parent
@@ -84,6 +85,7 @@ def start(bot_token):
 
     bot.add_handler(CommandHandler("start", command_handlers.start_handler), group=-1)
     bot.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, message_handler.message_handler), group=0)
+
     bot.run_polling()
 
 
