@@ -23,7 +23,7 @@ def state_check(user_id: int):
 async def message_handler(update: Update, context: CallbackContext) -> None:
     check = state_check(update.effective_user.id)
     if not check:
-        log.info(f'{update.effective_user.name}:{update.effective_user.id} -> Akane [STATE_CHECK]: {check}')
+        log.info(f'{update.effective_user.name}:{update.effective_user.id} -> Akane [STATE_CHECK_FALSE]: {update.effective_message.text}')
         return
 
     effective_message = update.effective_message
