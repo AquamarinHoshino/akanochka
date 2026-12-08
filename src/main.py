@@ -19,12 +19,14 @@ LOGS_PATH = ROOT / 'logs'
 PARAMETERS_PATH = ROOT / "parameters.json"
 PERSISTENCE_PATH = ROOT / "persistence.pickle"
 
-NO_FILE_LOG = 0
-FILE_INFO_LOG = 1
-FILE_DEBUG_LOG = 2
+LOGGING_MODS = {
+    "NO_FILE_LOG": 0,
+    "FILE_INFO_LOG": 1,
+    "FILE_DEBUG_LOG": 2
+}
 
 
-def setup_logging(file_mode: int = FILE_INFO_LOG):
+def setup_logging(file_mode: int = LOGGING_MODS["FILE_INFO_LOG"]):
     logger = logging.getLogger()
     logger.setLevel(logging.DEBUG)
 
@@ -37,7 +39,7 @@ def setup_logging(file_mode: int = FILE_INFO_LOG):
 
     logger.addHandler(console)
 
-    if file_mode != NO_FILE_LOG:
+    if file_mode != LOGGING_MODS["NO_FILE_LOG"]:
         if not os.path.isdir(LOGS_PATH):
             os.mkdir(LOGS_PATH)
         formatter = logging.Formatter(
@@ -45,7 +47,7 @@ def setup_logging(file_mode: int = FILE_INFO_LOG):
         )
         from logging.handlers import RotatingFileHandler
 
-        if file_mode == FILE_INFO_LOG:
+        if file_mode == LOGGING_MODS["FILE_INFO_LOG"]:
 
             file_info = RotatingFileHandler(
                 os.path.join(LOGS_PATH, f"INFO-{str(dt.datetime.today()).replace(" ", '_').replace(":", '-')}.log"),
@@ -90,7 +92,6 @@ def start(bot_token):
 
 
 def main():
-    setup_logging(NO_FILE_LOG)
     load_dotenv(dotenv_path=ROOT / ".env")
 
     bot_token = os.getenv('BOT_TOKEN')
@@ -100,6 +101,7 @@ def main():
     with open(PARAMETERS_PATH) as json_file:
         parameters_json = json.load(json_file)
 
+    setup_logging(parameters_json["LOGGING_MODE"])
     parameters.init(api_key, papik_id, parameters_json)
 
     save_call(start, bot_token=bot_token)
