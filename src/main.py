@@ -90,7 +90,7 @@ def start(bot_token):
 
 
 def main():
-    setup_logging(FILE_INFO_LOG)
+    setup_logging(NO_FILE_LOG)
     load_dotenv(dotenv_path=ROOT / ".env")
 
     bot_token = os.getenv('BOT_TOKEN')

@@ -1,11 +1,10 @@
 import logging
-from bdb import effective
 
 from telegram import Update
 from telegram.ext import (CallbackContext)
 
 from src import parameters
-from src.tgbot.context_manager import load_context, update_context
+from src.tgbot import context_holder
 from src.tgbot.media_handler import check_type
 from src.tgbot.read_buffer import read_buffer
 
@@ -29,6 +28,8 @@ async def message_handler(update: Update, context: CallbackContext) -> None:
 
     effective_message = update.effective_message
     message_type = check_type(effective_message)
+
+    context_holder.LAST_USER_TIME = effective_message.date.astimezone().replace(tzinfo=None)
 
     if message_type == 'text':
         message = ['user', effective_message.text]

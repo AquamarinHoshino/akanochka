@@ -5,21 +5,21 @@ import random
 from telegram import User
 from telegram.ext import Application
 
-from src.tgbot.context_manager import load_context_by_id, update_context_by_id
+from src.tgbot.context_holder import load_context_by_id, update_context_by_id
 from src.tgbot.read_buffer import read_buffer
 from src.tgbot.send_message import send_message
 
 
 log = logging.getLogger(__name__)
 
-ONLINE_COOLDOWN_MIN = 20
-ONLINE_COOLDOWN_MAX = 40
+ONLINE_COOLDOWN_MIN = 30
+ONLINE_COOLDOWN_MAX = 120
 
-READING_COOLDOWN_MIN = 2
-READING_COOLDOWN_MAX = 5
+READING_COOLDOWN_MIN = 3
+READING_COOLDOWN_MAX = 6
 
-WAITING_COOLDOWN_MIN = 4
-WAITING_COOLDOWN_MAX = 7
+WAITING_COOLDOWN_MIN = 8
+WAITING_COOLDOWN_MAX = 18
 QUEUE_POLL_INTERVAL = 0.1
 
 
@@ -71,9 +71,22 @@ async def chat_attention(application: Application, user: User):
                 new_context[-1]['content'] = "\n".join([new_context[-1]['content'], msg[1]])
             else:
                 new_context.append({'role': msg[0], 'content': msg[1]})
+        read_buffer.message_buffer[user.id] = []
         context.extend(new_context)
         update_context_by_id(context, application, user.id)
         await send_message(application, user)
-        await asyncio.sleep(random.uniform(WAITING_COOLDOWN_MIN, WAITING_COOLDOWN_MAX))
+
+        if not read_buffer.chats[user]:
+            continue
+        message_event = read_buffer.message_events.setdefault(user.id, asyncio.Event())
+        message_event.clear()
+        try:
+            await asyncio.wait_for(
+                message_event.wait(),
+                timeout=random.uniform(WAITING_COOLDOWN_MIN, WAITING_COOLDOWN_MAX),
+            )
+        except asyncio.TimeoutError:
+            pass
+
     if answered:
         log.info("Akane left chat with {name}:{id}".format(name=user.name, id=user.id))

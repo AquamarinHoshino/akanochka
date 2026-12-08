@@ -1,6 +1,12 @@
+from datetime import datetime
+
 from telegram.ext import CallbackContext, Application
 
 from src import parameters
+
+
+LAST_AKANE_TIME: datetime | None = None
+LAST_USER_TIME: datetime | None = None
 
 
 def load_context(context: CallbackContext):

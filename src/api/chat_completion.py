@@ -4,6 +4,7 @@ import time
 from openai import OpenAI
 
 from src import parameters
+from src.api.additional_promt import get_additional_promt
 
 
 log = logging.getLogger(__name__)
@@ -29,11 +30,13 @@ def save_call(func, retries=3, cooldown=0.5, *args, **kwargs):
         time.sleep(cooldown)
 
 
-def chat_completion(messages):
+def chat_completion(messages: list):
+    messages.insert(-1, get_additional_promt())
     response = save_call(CLIENT.chat.completions.create,
         model="deepseek-flash",
         messages=messages,
         stream=False,
         extra_body={"thinking": {"type": "disabled"}}
     )
+    messages.pop(-2)
     return response
